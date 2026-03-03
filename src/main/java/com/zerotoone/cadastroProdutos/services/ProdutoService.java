@@ -1,29 +1,28 @@
 package com.zerotoone.cadastroProdutos.services;
 
-
 import com.zerotoone.cadastroProdutos.models.ProdutosModel;
 import com.zerotoone.cadastroProdutos.repository.ProdutoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.beans.Transient;
 import java.util.List;
 
 @Service
 public class ProdutoService {
 
-    private ProdutoRepository repository;
+    private final ProdutoRepository repository;
 
-    public ProdutoService(ProdutoRepository repositorie) {
-        this.repository = repositorie;
+    public ProdutoService(ProdutoRepository repository) {
+        this.repository = repository;
     }
 
+    @Transactional
     public ProdutosModel criarProduto(ProdutosModel produto) {
         return repository.save(produto);
     }
 
     @Transactional(readOnly = true)
-    public List<ProdutosModel> ListarTodos() {
+    public List<ProdutosModel> listarTodos() {
         return repository.findAll();
     }
 
@@ -42,27 +41,26 @@ public class ProdutoService {
         repository.delete(produto);
     }
 
+    @Transactional
     public ProdutosModel atualizarProduto(Integer id, ProdutosModel produto) {
 
         ProdutosModel produtoEntity = repository.findById(id).orElseThrow(
                 () -> new RuntimeException("ID não encontrado!")
         );
 
-        ProdutosModel produtoAtualizado = ProdutosModel.builder()
+        if (produto.getNome() != null) {
+            produtoEntity.setNome(produto.getNome());
+        }
+        if (produto.getDescricao() != null) {
+            produtoEntity.setDescricao(produto.getDescricao());
+        }
+        if (produto.getPreco() != null) {
+            produtoEntity.setPreco(produto.getPreco());
+        }
+        if (produto.getQuantidade() != null) {
+            produtoEntity.setQuantidade(produto.getQuantidade());
+        }
 
-                .nome(produto.getNome() != null ?
-                        produto.getNome() : produtoEntity.getNome())
-                .descricao(produto.getDescricao() != null ?
-                        produto.getDescricao() : produtoEntity.getDescricao())
-                .preco(produto.getPreco() != null ?
-                        produto.getPreco() : produtoEntity.getPreco())
-                .quantidade(produto.getQuantidade() != null ?
-                        produto.getQuantidade() : produtoEntity.getQuantidade() )
-                .build();
-
-        return repository.save(produtoAtualizado);
+        return repository.save(produtoEntity);
     }
-
-
 }
-
